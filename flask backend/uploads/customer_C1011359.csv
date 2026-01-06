@@ -1,0 +1,2 @@
+TransactionID,CustomerID,CustomerDOB,CustGender,CustLocation,CustAccountBalance,TransactionDate,TransactionTime,TransactionAmount (INR)
+T149,C1011359,5/6/94,M,CHENNAI,179.99,9/8/16,30619,955.0

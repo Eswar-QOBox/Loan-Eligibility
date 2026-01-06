@@ -1,0 +1,2 @@
+CustomerID,AvgMonthlyIncome,IncomeStd,MinIncome,MaxIncome,AvgMonthlyExpense,ExpenseStd,AvgMonthlySavings,AvgExpenseRatio,AvgBalance,TotalTransactions,MonthsObserved,IncomeStability,CustGender,CustLocation,Age,LoanEligibility,EligibilityScore,income_sufficient,expense_ratio_acceptable,savings_adequate,balance_sufficient,income_stable
+C1011359,0.0,,0.0,0.0,955.0,,-955.0,0.0,179.99,1,1,0.0,M,CHENNAI,31.589322381930184,NO,4,False,True,False,False,True

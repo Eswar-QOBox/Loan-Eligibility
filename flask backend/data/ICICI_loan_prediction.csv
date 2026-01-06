@@ -1,0 +1,2 @@
+CustomerID,AvgMonthlyIncome,IncomeStd,MinIncome,MaxIncome,AvgMonthlyExpense,ExpenseStd,AvgMonthlySavings,AvgExpenseRatio,AvgBalance,TotalTransactions,MonthsObserved,IncomeStability,CustGender,CustLocation,Age,LoanEligibility,EligibilityScore,income_sufficient,expense_ratio_acceptable,savings_adequate,balance_sufficient,income_stable
+ICICI001,-204867.18666666668,169416.85681433437,-543618.0,-10965.0,-764364.4708333333,467948.2749537949,559497.2841666667,0.0,106952.86527835815,613,12,-0.8269594539314269,M,MUMBAI,,NO,6,False,True,False,True,True

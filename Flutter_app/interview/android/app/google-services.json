@@ -1,0 +1,118 @@
+{
+  "project_info": {
+    "project_number": "924377449476",
+    "project_id": "test-44d44",
+    "storage_bucket": "test-44d44.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924377449476:android:268f6153958c91024fe151",
+        "android_client_info": {
+          "package_name": "com.example.interview"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAB0gMPWfu_E2utMcoTyxZqx6JvJB0M1L4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "924377449476-0ee5f2ea5ivsfm4fn69j4tl0qhiqeqpe.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.testFlutter"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924377449476:android:96f7b8b0eda9b1074fe151",
+        "android_client_info": {
+          "package_name": "com.example.test2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAB0gMPWfu_E2utMcoTyxZqx6JvJB0M1L4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "924377449476-0ee5f2ea5ivsfm4fn69j4tl0qhiqeqpe.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.testFlutter"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924377449476:android:3696ef55e12c66d54fe151",
+        "android_client_info": {
+          "package_name": "com.example.test_flutter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAB0gMPWfu_E2utMcoTyxZqx6JvJB0M1L4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "924377449476-hm5mnnor3mlu2fvkauk27l3ac0upmrt6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "924377449476-0ee5f2ea5ivsfm4fn69j4tl0qhiqeqpe.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.testFlutter"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
