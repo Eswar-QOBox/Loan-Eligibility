@@ -1,5 +1,0 @@
-CustomerID,AvgMonthlyIncome,IncomeStd,MinIncome,MaxIncome,AvgMonthlyExpense,ExpenseStd,AvgMonthlySavings,AvgExpenseRatio,AvgBalance,TotalTransactions,MonthsObserved,IncomeStability,CustGender,CustLocation,Age,LoanEligibility,EligibilityScore,income_sufficient,expense_ratio_acceptable,savings_adequate,balance_sufficient,income_stable
-C1011112,1629.0,,1629.0,1629.0,211.0,,1418.0,0.12952731737262124,23146.322500000002,4,1,0.0,F,GURGAON,35.455167693360714,YES,8,False,True,True,True,True
-C1011112,1629.0,,1629.0,1629.0,211.0,,1418.0,0.12952731737262124,23146.322500000002,4,1,0.0,M,REWARI,33.889117043121146,YES,8,False,True,True,True,True
-C1011112,1629.0,,1629.0,1629.0,211.0,,1418.0,0.12952731737262124,23146.322500000002,4,1,0.0,M,DELHI,41.59069130732375,YES,8,False,True,True,True,True
-C1011112,1629.0,,1629.0,1629.0,211.0,,1418.0,0.12952731737262124,23146.322500000002,4,1,0.0,M,EAST MUMBAI,39.19233401779603,YES,8,False,True,True,True,True
