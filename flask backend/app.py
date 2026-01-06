@@ -14,6 +14,7 @@ import traceback
 # Import our modules
 from data_analysis.feature_extractor import FeatureExtractor
 from data_analysis.loan_eligibility import LoanEligibilityLabeler
+from data_analysis.ml_predictor import get_ml_predictor
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for Flutter app
@@ -412,6 +413,12 @@ def upload_pdf():
         # Get customer data
         customer_dict = customer_features.iloc[0].to_dict()
         
+        # Check if ML prediction is requested
+        use_ml = request.form.get('use_ml', 'false').lower() == 'true'
+        ml_prediction = None
+        ml_probability = None
+        ml_feature_importance = None
+        
         # Generate loan eligibility prediction with risk scoring
         try:
             label, score, rule_results, risk_assessment = loan_labeler.generate_label_with_risk(customer_dict)
@@ -419,6 +426,20 @@ def upload_pdf():
             # Fallback to basic prediction if risk scorer fails
             label, score, rule_results = loan_labeler.generate_label(customer_dict)
             risk_assessment = None
+        
+        # ML Prediction (if requested and available)
+        if use_ml and ML_AVAILABLE:
+            try:
+                ml_predictor = get_ml_predictor(models_dir="models")
+                if ml_predictor:
+                    ml_prediction, ml_probability, ml_feature_importance = ml_predictor.predict(customer_dict)
+                    # Override rule-based prediction with ML if ML is requested
+                    if ml_prediction:
+                        label = ml_prediction
+                        score = int(ml_probability * 10)  # Convert probability to 0-10 score
+            except Exception as e:
+                print(f"ML prediction error: {e}")
+                # Fallback to rule-based
         
         explanation = loan_labeler.get_explanation(customer_dict)
         
@@ -448,8 +469,18 @@ def upload_pdf():
             "transaction_summary": {
                 "total_transactions": int(customer_dict.get('TotalTransactions', 0)),
                 "months_observed": int(customer_dict.get('MonthsObserved', 0))
-            }
+            },
+            "prediction_method": "ml" if use_ml and ml_prediction else "rules"
         }
+        
+        # Add ML prediction details if available
+        if ml_prediction and ml_probability is not None:
+            response["ml_prediction"] = {
+                "prediction": ml_prediction,
+                "probability": float(ml_probability),
+                "confidence": float(ml_probability),
+                "feature_importance": {k: float(v) for k, v in ml_feature_importance.items()} if ml_feature_importance else {}
+            }
         
         # Add risk assessment if available
         if risk_assessment:

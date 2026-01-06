@@ -90,6 +90,7 @@ class ApiService {
     String? dob,
     String? gender,
     String? location,
+    bool useML = false,
   }) async {
     try {
       final request = http.MultipartRequest(
@@ -130,6 +131,7 @@ class ApiService {
     String? dob,
     String? gender,
     String? location,
+    bool useML = false,
   }) async {
     try {
       final request = http.MultipartRequest(

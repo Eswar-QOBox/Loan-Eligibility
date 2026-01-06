@@ -30,6 +30,7 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
   List<int>? _selectedFileBytes; // For web file upload
   String? _selectedFileName; // For web file upload
   int _selectedTenureMonths = 36; // Default loan tenure in months
+  bool _useMLPrediction = false; // Toggle for ML vs rule-based prediction
 
   @override
   void initState() {
@@ -123,6 +124,7 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
             dob: _dobController.text.isEmpty ? null : _dobController.text,
             gender: _genderController.text.isEmpty ? null : _genderController.text,
             location: _locationController.text.isEmpty ? null : _locationController.text,
+            useML: _useMLPrediction,
           );
           
           setState(() {
@@ -144,6 +146,7 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
             dob: _dobController.text.isEmpty ? null : _dobController.text,
             gender: _genderController.text.isEmpty ? null : _genderController.text,
             location: _locationController.text.isEmpty ? null : _locationController.text,
+            useML: _useMLPrediction,
           );
           
           setState(() {
@@ -444,6 +447,62 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
                 ),
                 const SizedBox(height: 8),
               ],
+            ),
+            
+                const SizedBox(height: 20),
+            
+            // ML Prediction Toggle
+            Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(
+                      _useMLPrediction ? Icons.psychology : Icons.rule,
+                      color: _useMLPrediction ? Colors.purple : Colors.teal,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _useMLPrediction ? 'ML Prediction' : 'Rule-Based Prediction',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _useMLPrediction
+                                ? 'Using trained ML model for prediction'
+                                : 'Using rule-based scoring system',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: _useMLPrediction,
+                      onChanged: (value) {
+                        setState(() {
+                          _useMLPrediction = value;
+                        });
+                      },
+                      activeColor: Colors.purple,
+                    ),
+                  ],
+                ),
+              ),
             ),
             
             const SizedBox(height: 20),
