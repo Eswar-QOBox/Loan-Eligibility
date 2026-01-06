@@ -412,8 +412,14 @@ def upload_pdf():
         # Get customer data
         customer_dict = customer_features.iloc[0].to_dict()
         
-        # Generate loan eligibility prediction
-        label, score, rule_results = loan_labeler.generate_label(customer_dict)
+        # Generate loan eligibility prediction with risk scoring
+        try:
+            label, score, rule_results, risk_assessment = loan_labeler.generate_label_with_risk(customer_dict)
+        except:
+            # Fallback to basic prediction if risk scorer fails
+            label, score, rule_results = loan_labeler.generate_label(customer_dict)
+            risk_assessment = None
+        
         explanation = loan_labeler.get_explanation(customer_dict)
         
         # Prepare response
@@ -444,6 +450,31 @@ def upload_pdf():
                 "months_observed": int(customer_dict.get('MonthsObserved', 0))
             }
         }
+        
+        # Add risk assessment if available
+        if risk_assessment:
+            response["risk_assessment"] = {
+                "risk_score": float(risk_assessment.get('risk_score', 0)),
+                "risk_level": risk_assessment.get('risk_level', 'Unknown'),
+                "decision": risk_assessment.get('decision', 'Unknown'),
+                "interest_range": risk_assessment.get('interest_range', 'N/A'),
+                "max_affordable_emi": float(risk_assessment.get('max_affordable_emi', 0)),
+                "max_loan_amount": float(risk_assessment.get('max_loan_amount', 0)),
+                "risk_breakdown": {
+                    "surplus_risk": float(risk_assessment.get('risk_breakdown', {}).get('surplus_risk', 0)),
+                    "foir_risk": float(risk_assessment.get('risk_breakdown', {}).get('foir_risk', 0)),
+                    "expense_risk": float(risk_assessment.get('risk_breakdown', {}).get('expense_risk', 0)),
+                    "salary_risk": float(risk_assessment.get('risk_breakdown', {}).get('salary_risk', 0)),
+                    "discipline_risk": float(risk_assessment.get('risk_breakdown', {}).get('discipline_risk', 0)),
+                    # Calculation values
+                    "surplus_ratio": float(risk_assessment.get('risk_breakdown', {}).get('surplus_ratio', 0)),
+                    "foir": float(risk_assessment.get('risk_breakdown', {}).get('foir', 0)),
+                    "expense_ratio": float(risk_assessment.get('risk_breakdown', {}).get('expense_ratio', 0)),
+                    "salary_consistency": float(risk_assessment.get('risk_breakdown', {}).get('salary_consistency', 0)),
+                    "negative_balance_days": int(risk_assessment.get('risk_breakdown', {}).get('negative_balance_days', 0)),
+                    "emi_bounce_count": int(risk_assessment.get('risk_breakdown', {}).get('emi_bounce_count', 0))
+                }
+            }
         
         # Convert numpy/pandas types to native Python types
         response = convert_to_native_types(response)

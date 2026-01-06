@@ -279,7 +279,8 @@ class FeatureExtractor:
         return monthly_agg
     
     def compute_customer_features(self, monthly_agg: pd.DataFrame, 
-                                  customer_info: pd.DataFrame) -> pd.DataFrame:
+                                  customer_info: pd.DataFrame,
+                                  df_salary: pd.DataFrame = None) -> pd.DataFrame:
         """
         Compute customer-level features from monthly aggregates.
         
@@ -318,6 +319,32 @@ class FeatureExtractor:
             customer_features['IncomeStd'] / customer_features['AvgMonthlyIncome'].replace(0, np.nan)
         )
         
+        # Calculate salary consistency (months with salary / total months)
+        salary_months = monthly_agg.groupby('CustomerID').agg({
+            'SalaryTransactionCount': lambda x: (x > 0).sum()  # Months with salary
+        }).reset_index()
+        salary_months.columns = ['CustomerID', 'MonthsWithSalary']
+        customer_features = customer_features.merge(salary_months, on='CustomerID', how='left')
+        customer_features['SalaryConsistency'] = (
+            customer_features['MonthsWithSalary'] / customer_features['MonthsObserved']
+        ).fillna(0)
+        
+        # Calculate negative balance days (from raw transactions)
+        if df_salary is not None and 'CustAccountBalance' in df_salary.columns:
+            negative_balance = df_salary.groupby('CustomerID').agg({
+                'CustAccountBalance': lambda x: (x < 0).sum()  # Days with negative balance
+            }).reset_index()
+            negative_balance.columns = ['CustomerID', 'NegativeBalanceDays']
+            customer_features = customer_features.merge(negative_balance, on='CustomerID', how='left')
+            customer_features['NegativeBalanceDays'] = customer_features['NegativeBalanceDays'].fillna(0)
+        else:
+            customer_features['NegativeBalanceDays'] = 0
+        
+        # EMI bounce count (estimate from large recurring debits that fail)
+        # For now, set to 0 - in production, this would come from credit bureau
+        customer_features['EMIBounceCount'] = 0
+        customer_features['ExistingEMI'] = 0  # Would come from credit bureau in production
+        
         # Fill missing values
         customer_features['IncomeStability'] = customer_features['IncomeStability'].fillna(0)
         customer_features['AvgExpenseRatio'] = customer_features['AvgExpenseRatio'].fillna(0)
@@ -347,8 +374,8 @@ class FeatureExtractor:
         # Step 3: Compute monthly aggregates
         monthly_agg = self.compute_monthly_aggregates(df_salary)
         
-        # Step 4: Compute customer-level features
-        customer_features = self.compute_customer_features(monthly_agg, df_clean)
+        # Step 4: Compute customer-level features (pass df_clean for negative balance calculation)
+        customer_features = self.compute_customer_features(monthly_agg, df_clean, df_salary)
         
         return customer_features
 

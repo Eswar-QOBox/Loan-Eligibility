@@ -29,6 +29,7 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
   File? _selectedFile;
   List<int>? _selectedFileBytes; // For web file upload
   String? _selectedFileName; // For web file upload
+  int _selectedTenureMonths = 36; // Default loan tenure in months
 
   @override
   void initState() {
@@ -513,170 +514,347 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
 
   Widget _buildPredictionCard(LoanPredictionResponse prediction) {
     return Card(
-      elevation: 4,
-      margin: const EdgeInsets.only(top: 16),
+      elevation: 6,
+      margin: const EdgeInsets.only(top: 20),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Prediction Header
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: prediction.isEligible
-                        ? Colors.green.shade100
-                        : Colors.red.shade100,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    prediction.prediction,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: prediction.isEligible ? Colors.green : Colors.red,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              prediction.isEligible 
+                  ? Colors.green.shade50 
+                  : Colors.orange.shade50,
+            ],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Prediction Header with Icon
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: prediction.isEligible
+                          ? Colors.green.shade100
+                          : Colors.orange.shade100,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      prediction.isEligible 
+                          ? Icons.check_circle 
+                          : Icons.warning,
+                      color: prediction.isEligible 
+                          ? Colors.green.shade700 
+                          : Colors.orange.shade700,
+                      size: 28,
                     ),
                   ),
-                ),
-                const Spacer(),
-                Text(
-                  'Score: ${prediction.score}/${prediction.maxScore}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Loan Eligibility',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          prediction.prediction,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: prediction.isEligible 
+                                ? Colors.green.shade700 
+                                : Colors.orange.shade700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: prediction.isEligible
+                          ? Colors.green.shade100
+                          : Colors.orange.shade100,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: prediction.isEligible
+                            ? Colors.green.shade300
+                            : Colors.orange.shade300,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '${prediction.score}/${prediction.maxScore}',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: prediction.isEligible
+                                ? Colors.green.shade700
+                                : Colors.orange.shade700,
+                          ),
+                        ),
+                        Text(
+                          'Score',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Confidence with better styling
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Confidence
-            LinearProgressIndicator(
-              value: prediction.confidence,
-              backgroundColor: Colors.grey.shade200,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                prediction.isEligible ? Colors.green : Colors.red,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Confidence Level',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          '${(prediction.confidence * 100).toStringAsFixed(1)}%',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: prediction.isEligible 
+                                ? Colors.green.shade700 
+                                : Colors.orange.shade700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: prediction.confidence,
+                        backgroundColor: Colors.grey.shade200,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          prediction.isEligible 
+                              ? Colors.green 
+                              : Colors.orange,
+                        ),
+                        minHeight: 10,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Confidence: ${(prediction.confidence * 100).toStringAsFixed(1)}%',
-              style: const TextStyle(fontSize: 14),
-            ),
-            const Divider(height: 32),
+              const SizedBox(height: 24),
 
-            // Financial Summary
-            const Text(
+            // Financial Summary Section
+            _buildSectionHeader(
               'Financial Summary',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              Icons.account_balance_wallet,
+              Colors.blue,
             ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              'Monthly Income',
-              'INR ${prediction.financialSummary.avgMonthlyIncome.abs().toStringAsFixed(2)}',
-            ),
-            _buildInfoRow(
-              'Monthly Expense',
-              'INR ${prediction.financialSummary.avgMonthlyExpense.abs().toStringAsFixed(2)}',
-            ),
-            _buildInfoRow(
-              'Monthly Savings',
-              'INR ${prediction.financialSummary.avgMonthlySavings.toStringAsFixed(2)}',
-            ),
-            _buildInfoRow(
-              'Expense Ratio',
-              '${(prediction.financialSummary.expenseRatio * 100).toStringAsFixed(1)}%',
-            ),
-            _buildInfoRow(
-              'Avg Balance',
-              'INR ${prediction.financialSummary.avgBalance.toStringAsFixed(2)}',
-            ),
-            _buildInfoRow(
-              'Income Stability',
-              prediction.financialSummary.incomeStability.abs() < 0.30
-                  ? 'Stable'
-                  : 'Variable',
-            ),
-            const Divider(height: 32),
-
-            // Rule Assessment with Points
-            const Text(
-              'Rule Assessment (Score Breakdown)',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildRuleRowWithPoints('Income Sufficient', prediction.ruleAssessment.incomeSufficient, 2),
-            _buildRuleRowWithPoints('Expense Ratio Acceptable', prediction.ruleAssessment.expenseRatioAcceptable, 3),
-            _buildRuleRowWithPoints('Savings Adequate', prediction.ruleAssessment.savingsAdequate, 2),
-            _buildRuleRowWithPoints('Balance Sufficient', prediction.ruleAssessment.balanceSufficient, 2),
-            _buildRuleRowWithPoints('Income Stable', prediction.ruleAssessment.incomeStable, 1),
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: prediction.score >= 7 ? Colors.green.shade50 : Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: prediction.score >= 7 ? Colors.green.shade200 : Colors.orange.shade200,
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blue.shade200),
+              ),
+              child: Column(
+                children: [
+                  _buildEnhancedInfoRow(
+                    Icons.trending_up,
+                    'Monthly Income',
+                    'INR ${prediction.financialSummary.avgMonthlyIncome.abs().toStringAsFixed(2)}',
+                    Colors.green,
+                  ),
+                  const Divider(height: 20),
+                  _buildEnhancedInfoRow(
+                    Icons.trending_down,
+                    'Monthly Expense',
+                    'INR ${prediction.financialSummary.avgMonthlyExpense.abs().toStringAsFixed(2)}',
+                    Colors.red,
+                  ),
+                  const Divider(height: 20),
+                  _buildEnhancedInfoRow(
+                    Icons.savings,
+                    'Monthly Savings',
+                    'INR ${prediction.financialSummary.avgMonthlySavings.toStringAsFixed(2)}',
+                    prediction.financialSummary.avgMonthlySavings >= 0 
+                        ? Colors.green 
+                        : Colors.red,
+                  ),
+                  const Divider(height: 20),
+                  _buildEnhancedInfoRow(
+                    Icons.pie_chart,
+                    'Expense Ratio',
+                    '${(prediction.financialSummary.expenseRatio * 100).toStringAsFixed(1)}%',
+                    prediction.financialSummary.expenseRatio <= 0.65 
+                        ? Colors.green 
+                        : Colors.orange,
+                  ),
+                  const Divider(height: 20),
+                  _buildEnhancedInfoRow(
+                    Icons.account_balance,
+                    'Avg Balance',
+                    'INR ${prediction.financialSummary.avgBalance.toStringAsFixed(2)}',
+                    Colors.blue,
+                  ),
+                  const Divider(height: 20),
+                  _buildEnhancedInfoRow(
+                    Icons.show_chart,
+                    'Income Stability',
+                    prediction.financialSummary.incomeStability.abs() < 0.30
+                        ? 'Stable'
+                        : 'Variable',
+                    prediction.financialSummary.incomeStability.abs() < 0.30
+                        ? Colors.green
+                        : Colors.orange,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Rule Assessment with Points
+            _buildSectionHeader(
+              'Rule Assessment',
+              Icons.rule,
+              Colors.purple,
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.purple.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.purple.shade200),
+              ),
+              child: Column(
+                children: [
+                  _buildEnhancedRuleRow('Income Sufficient', prediction.ruleAssessment.incomeSufficient, 2),
+                  const SizedBox(height: 12),
+                  _buildEnhancedRuleRow('Expense Ratio Acceptable', prediction.ruleAssessment.expenseRatioAcceptable, 3),
+                  const SizedBox(height: 12),
+                  _buildEnhancedRuleRow('Savings Adequate', prediction.ruleAssessment.savingsAdequate, 2),
+                  const SizedBox(height: 12),
+                  _buildEnhancedRuleRow('Balance Sufficient', prediction.ruleAssessment.balanceSufficient, 2),
+                  const SizedBox(height: 12),
+                  _buildEnhancedRuleRow('Income Stable', prediction.ruleAssessment.incomeStable, 1),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: prediction.score >= 7
+                      ? [Colors.green.shade400, Colors.green.shade600]
+                      : [Colors.orange.shade400, Colors.orange.shade600],
                 ),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: (prediction.score >= 7 ? Colors.green : Colors.orange).withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Total Score',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.stars, color: Colors.white, size: 28),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Total Score',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            '${prediction.score}/${prediction.maxScore}',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  Text(
-                    '${prediction.score}/${prediction.maxScore}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: prediction.score >= 7 ? Colors.green.shade700 : Colors.orange.shade700,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      prediction.score >= 7 ? 'ELIGIBLE' : 'NOT ELIGIBLE',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              prediction.score >= 7
-                  ? 'Status: ELIGIBLE (Score meets requirement)'
-                  : 'Status: NOT ELIGIBLE (Score below ${prediction.maxScore - prediction.score} points)',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: prediction.score >= 7 ? Colors.green.shade700 : Colors.orange.shade700,
-              ),
-            ),
-            const Divider(height: 32),
+            const SizedBox(height: 24),
 
             // Detailed Explanation
-            const Text(
+            _buildSectionHeader(
               'Detailed Explanation',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              Icons.info,
+              Colors.teal,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -709,17 +887,664 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            // Full Explanation Text
+            const SizedBox(height: 24),
+            
+            // Risk Assessment Section
+            if (prediction.riskAssessment != null) ...[
+              const Divider(height: 32),
+              _buildRiskAssessmentSection(prediction.riskAssessment!, prediction),
+            ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildRiskAssessmentSection(RiskAssessment risk, LoanPredictionResponse prediction) {
+    // Determine color based on risk score
+    MaterialColor riskColor;
+    if (risk.riskScore <= 20) {
+      riskColor = Colors.green;
+    } else if (risk.riskScore <= 40) {
+      riskColor = Colors.blue;
+    } else if (risk.riskScore <= 60) {
+      riskColor = Colors.orange;
+    } else if (risk.riskScore <= 75) {
+      riskColor = Colors.deepOrange;
+    } else {
+      riskColor = Colors.red;
+    }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          'Risk Assessment (Bank-Style)',
+          Icons.assessment,
+          Colors.indigo,
+        ),
+        const SizedBox(height: 16),
+        
+        // Risk Score Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: riskColor.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: riskColor.shade200, width: 2),
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Risk Score',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${risk.riskScore.toInt()}/100',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: riskColor.shade700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: risk.riskScore / 100,
+                backgroundColor: Colors.grey.shade200,
+                valueColor: AlwaysStoppedAnimation<Color>(riskColor),
+                minHeight: 8,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildRiskInfo('Risk Level', risk.riskLevel, riskColor),
+                  _buildRiskInfo('Decision', risk.decision, riskColor),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _buildRiskInfo('Interest Range', risk.interestRange, riskColor),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        
+        // Risk Breakdown with Calculations
+        _buildSectionHeader(
+          'Risk Breakdown',
+          Icons.analytics,
+          Colors.deepPurple,
+        ),
+        const SizedBox(height: 16),
+        _buildRiskBreakdownWithCalculation(
+          'Surplus Ratio',
+          risk.riskBreakdown.surplusRisk,
+          30,
+          risk.riskBreakdown.surplusRatio,
+          prediction.financialSummary.avgMonthlyIncome,
+          prediction.financialSummary.avgMonthlySavings,
+        ),
+        _buildRiskBreakdownWithCalculation(
+          'FOIR',
+          risk.riskBreakdown.foirRisk,
+          25,
+          risk.riskBreakdown.foir,
+          prediction.financialSummary.avgMonthlyIncome,
+          null,
+        ),
+        _buildRiskBreakdownWithCalculation(
+          'Expense Ratio',
+          risk.riskBreakdown.expenseRisk,
+          20,
+          risk.riskBreakdown.expenseRatio,
+          prediction.financialSummary.avgMonthlyIncome,
+          prediction.financialSummary.avgMonthlyExpense,
+        ),
+        _buildRiskBreakdownWithCalculation(
+          'Salary Stability',
+          risk.riskBreakdown.salaryRisk,
+          15,
+          risk.riskBreakdown.salaryConsistency,
+          null, // Will calculate from consistency ratio
+          null,
+        ),
+        _buildDisciplineRiskRow(
+          risk.riskBreakdown.disciplineRisk,
+          10,
+          risk.riskBreakdown.negativeBalanceDays,
+          risk.riskBreakdown.emiBounceCount,
+        ),
+        
+        const SizedBox(height: 16),
+        
+        // Total Risk Score Calculation
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo.shade50, Colors.purple.shade50],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.indigo.shade200, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.indigo.shade100,
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.indigo.shade100,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.calculate,
+                      color: Colors.indigo,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    'Total Risk Score Calculation',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.indigo,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${risk.riskBreakdown.surplusRisk.toInt()} + '
+                      '${risk.riskBreakdown.foirRisk.toInt()} + '
+                      '${risk.riskBreakdown.expenseRisk.toInt()} + '
+                      '${risk.riskBreakdown.salaryRisk.toInt()} + '
+                      '${risk.riskBreakdown.disciplineRisk.toInt()}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Container(
+                          width: 2,
+                          height: 20,
+                          color: Colors.indigo,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '= ${risk.riskScore.toInt()}/100',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            color: _getRiskColor(risk.riskScore).shade700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.indigo.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: Colors.indigo.shade700),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Formula: Surplus Risk (30) + FOIR Risk (25) + Expense Risk (20) + Salary Risk (15) + Discipline Risk (10)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.indigo.shade700,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        
+        const SizedBox(height: 16),
+        
+        // Loan Affordability
+        if (risk.maxAffordableEmi > 0) ...[
+          _buildSectionHeader(
+            'Loan Affordability',
+            Icons.monetization_on,
+            Colors.teal,
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.teal.shade50, Colors.cyan.shade50],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.teal.shade200, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.teal.shade100,
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildEnhancedInfoRow(
+                  Icons.payment,
+                  'Max Affordable EMI',
+                  'INR ${risk.maxAffordableEmi.toStringAsFixed(2)}',
+                  Colors.teal,
+                ),
+                const SizedBox(height: 20),
+                
+                // Loan Tenure Selector
+                Row(
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.teal.shade700, size: 20),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Loan Tenure:',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.teal.shade300),
+                      ),
+                      child: DropdownButton<int>(
+                        value: _selectedTenureMonths,
+                        underline: const SizedBox(),
+                        isDense: true,
+                        items: [3, 6, 9, 12, 24, 36, 48, 60, 72, 84, 96].map((months) {
+                          String displayText;
+                          if (months < 12) {
+                            displayText = '$months months';
+                          } else {
+                            displayText = '$months months (${(months / 12).toStringAsFixed(0)} years)';
+                          }
+                          return DropdownMenuItem<int>(
+                            value: months,
+                            child: Text(
+                              displayText,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              _selectedTenureMonths = value;
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  height: 1,
+                  color: Colors.teal.shade200,
+                ),
+                const SizedBox(height: 20),
+                
+                // Calculated Loan Amount
+                _buildLoanAmountDisplay(
+                  risk.maxAffordableEmi,
+                  _selectedTenureMonths,
+                  prediction.financialSummary.avgMonthlyIncome,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+  
+  Widget _buildRiskInfo(String label, String value, MaterialColor color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey.shade600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: color.shade700,
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildRiskBreakdownWithCalculation(
+    String label,
+    double risk,
+    int maxRisk,
+    double calculatedValue,
+    double? value1,
+    double? value2,
+  ) {
+    final percentage = (risk / maxRisk * 100).clamp(0.0, 100.0);
+    MaterialColor riskColor;
+    if (percentage < 33) {
+      riskColor = Colors.green;
+    } else if (percentage < 66) {
+      riskColor = Colors.orange;
+    } else {
+      riskColor = Colors.red;
+    }
+    
+    IconData icon;
+    if (label == 'Surplus Ratio') {
+      icon = Icons.trending_up;
+    } else if (label == 'FOIR') {
+      icon = Icons.account_balance;
+    } else if (label == 'Expense Ratio') {
+      icon = Icons.shopping_cart;
+    } else {
+      icon = Icons.calendar_today;
+    }
+    
+    String calculationText = '';
+    
+    if (label == 'Surplus Ratio' && value1 != null && value2 != null) {
+      // For surplus ratio: savings / income
+      double actualRatio = value1 > 0 ? (value2 / value1) : 0;
+      calculationText = 'Surplus (${value2.toStringAsFixed(2)}) / Income (${value1.toStringAsFixed(2)}) = ${(actualRatio * 100).toStringAsFixed(2)}%';
+    } else if (label == 'FOIR' && value1 != null) {
+      // FOIR is already a ratio (0-1), convert to percentage
+      double percentageValue = (calculatedValue.abs() * 100);
+      calculationText = 'Existing EMI / Income (${value1.toStringAsFixed(2)}) = ${percentageValue.toStringAsFixed(2)}%';
+    } else if (label == 'Expense Ratio' && value1 != null && value2 != null) {
+      // For expense ratio: expense / income
+      double actualRatio = value1 > 0 ? (value2 / value1) : 0;
+      calculationText = 'Expense (${value2.toStringAsFixed(2)}) / Income (${value1.toStringAsFixed(2)}) = ${(actualRatio * 100).toStringAsFixed(2)}%';
+    } else if (label == 'Salary Stability') {
+      // Salary consistency is already a ratio (0-1), convert to percentage
+      double percentageValue = (calculatedValue.abs() * 100);
+      calculationText = 'Months with Salary / Total Months = ${percentageValue.toStringAsFixed(1)}%';
+    }
+    
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: riskColor.shade200, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.shade200,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: riskColor.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, color: riskColor.shade700, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: riskColor.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${risk.toInt()}/$maxRisk',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: riskColor.shade700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (calculationText.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.calculate, size: 16, color: Colors.grey.shade600),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        calculationText,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: risk / maxRisk,
+                backgroundColor: Colors.grey.shade200,
+                valueColor: AlwaysStoppedAnimation<Color>(riskColor),
+                minHeight: 8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildDisciplineRiskRow(
+    double risk,
+    int maxRisk,
+    int negativeBalanceDays,
+    int emiBounceCount,
+  ) {
+    final percentage = (risk / maxRisk * 100).clamp(0.0, 100.0);
+    MaterialColor riskColor;
+    if (percentage < 33) {
+      riskColor = Colors.green;
+    } else if (percentage < 66) {
+      riskColor = Colors.orange;
+    } else {
+      riskColor = Colors.red;
+    }
+    
+    String calculationText = '';
+    if (negativeBalanceDays > 0) {
+      calculationText = 'Negative Balance Days: $negativeBalanceDays';
+    } else {
+      calculationText = 'Negative Balance Days: 0 (Good)';
+    }
+    
+    if (emiBounceCount > 0) {
+      calculationText += '\nEMI Bounces: $emiBounceCount (+10 penalty)';
+    } else {
+      calculationText += '\nEMI Bounces: 0 (Good)';
+    }
+    
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: riskColor.shade200, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.shade200,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: riskColor.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(Icons.security, color: riskColor.shade700, size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Banking Discipline',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: riskColor.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${risk.toInt()}/$maxRisk${emiBounceCount > 0 ? ' (+10)' : ''}',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: riskColor.shade700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: Colors.grey.shade50,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(
-                prediction.explanation,
-                style: const TextStyle(fontSize: 13),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, size: 16, color: Colors.grey.shade600),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      calculationText,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: risk / maxRisk,
+                backgroundColor: Colors.grey.shade200,
+                valueColor: AlwaysStoppedAnimation<Color>(riskColor),
+                minHeight: 8,
               ),
             ),
           ],
@@ -728,64 +1553,237 @@ class _LoanPredictionScreenState extends State<LoanPredictionScreen> {
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 14)),
-          Text(
-            value,
-            style: const TextStyle(
+  MaterialColor _getRiskColor(double riskScore) {
+    if (riskScore <= 20) {
+      return Colors.green;
+    } else if (riskScore <= 40) {
+      return Colors.blue;
+    } else if (riskScore <= 60) {
+      return Colors.orange;
+    } else if (riskScore <= 75) {
+      return Colors.deepOrange;
+    } else {
+      return Colors.red;
+    }
+  }
+  
+  double _calculateLoanAmount(double maxAffordableEmi, int tenureMonths, double monthlyIncome) {
+    // Formula: min(EMI × tenure, income × 15)
+    double emiBasedAmount = maxAffordableEmi * tenureMonths;
+    double incomeBasedCap = monthlyIncome * 15;
+    return emiBasedAmount < incomeBasedCap ? emiBasedAmount : incomeBasedCap;
+  }
+  
+  Widget _buildLoanAmountDisplay(double maxAffordableEmi, int tenureMonths, double monthlyIncome) {
+    double calculatedLoanAmount = _calculateLoanAmount(maxAffordableEmi, tenureMonths, monthlyIncome);
+    double emiBasedAmount = maxAffordableEmi * tenureMonths;
+    double incomeBasedCap = monthlyIncome * 15;
+    bool isEmiLimited = emiBasedAmount < incomeBasedCap;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.teal.shade100,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.account_balance_wallet,
+                color: Colors.teal,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Max Loan Amount',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'INR ${calculatedLoanAmount.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.teal.shade700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.7),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.info_outline, size: 16, color: Colors.teal.shade700),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Calculation Details',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.teal.shade700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'EMI-based: ${maxAffordableEmi.toStringAsFixed(2)} × $tenureMonths = ${emiBasedAmount.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey.shade700,
+                  fontFamily: 'monospace',
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Income-based cap: ${monthlyIncome.toStringAsFixed(2)} × 15 = ${incomeBasedCap.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey.shade700,
+                  fontFamily: 'monospace',
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Result: ${isEmiLimited ? "EMI-based" : "Income-based"} (minimum value)',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.teal.shade700,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildEnhancedInfoRow(IconData icon, String label, String value, Color color) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.bold,
+              color: Colors.grey.shade700,
+              fontWeight: FontWeight.w500,
             ),
           ),
-        ],
-      ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildSectionHeader(String title, IconData icon, MaterialColor color) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: color.shade100,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: color.shade700, size: 24),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: color.shade700,
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildEnhancedRuleRow(String label, bool passed, int points) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: passed ? Colors.green.shade100 : Colors.red.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            passed ? Icons.check_circle : Icons.cancel,
+            color: passed ? Colors.green.shade700 : Colors.red.shade700,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: passed ? Colors.green.shade100 : Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            passed ? '+$points' : '0',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: passed ? Colors.green.shade700 : Colors.grey.shade600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildRuleRowWithPoints(String label, bool passed, int points) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
-      child: Row(
-        children: [
-          Icon(
-            passed ? Icons.check_circle : Icons.cancel,
-            color: passed ? Colors.green : Colors.red,
-            size: 22,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: passed ? Colors.green.shade100 : Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              passed ? '+$points' : '0',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: passed ? Colors.green.shade700 : Colors.grey.shade600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildExplanationSection(String title, String content, Color color) {
     return Column(

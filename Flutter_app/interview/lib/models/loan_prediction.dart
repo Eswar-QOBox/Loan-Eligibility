@@ -83,6 +83,7 @@ class LoanPredictionResponse {
   final String explanation;
   final FinancialSummary financialSummary;
   final RuleAssessment ruleAssessment;
+  final RiskAssessment? riskAssessment; // Optional risk assessment
 
   LoanPredictionResponse({
     required this.customerId,
@@ -93,6 +94,7 @@ class LoanPredictionResponse {
     required this.explanation,
     required this.financialSummary,
     required this.ruleAssessment,
+    this.riskAssessment,
   });
 
   factory LoanPredictionResponse.fromJson(Map<String, dynamic> json) {
@@ -109,6 +111,9 @@ class LoanPredictionResponse {
       ruleAssessment: RuleAssessment.fromJson(
         json['rule_assessment'] ?? {},
       ),
+      riskAssessment: json['risk_assessment'] != null
+          ? RiskAssessment.fromJson(json['risk_assessment'])
+          : null,
     );
   }
 
@@ -166,6 +171,85 @@ class RuleAssessment {
       savingsAdequate: json['savings_adequate'] ?? false,
       balanceSufficient: json['balance_sufficient'] ?? false,
       incomeStable: json['income_stable'] ?? false,
+    );
+  }
+}
+
+class RiskAssessment {
+  final double riskScore;
+  final String riskLevel;
+  final String decision;
+  final String interestRange;
+  final double maxAffordableEmi;
+  final double maxLoanAmount;
+  final RiskBreakdown riskBreakdown;
+
+  RiskAssessment({
+    required this.riskScore,
+    required this.riskLevel,
+    required this.decision,
+    required this.interestRange,
+    required this.maxAffordableEmi,
+    required this.maxLoanAmount,
+    required this.riskBreakdown,
+  });
+
+  factory RiskAssessment.fromJson(Map<String, dynamic> json) {
+    return RiskAssessment(
+      riskScore: (json['risk_score'] ?? 0.0).toDouble(),
+      riskLevel: json['risk_level'] ?? 'Unknown',
+      decision: json['decision'] ?? 'Unknown',
+      interestRange: json['interest_range'] ?? 'N/A',
+      maxAffordableEmi: (json['max_affordable_emi'] ?? 0.0).toDouble(),
+      maxLoanAmount: (json['max_loan_amount'] ?? 0.0).toDouble(),
+      riskBreakdown: RiskBreakdown.fromJson(
+        json['risk_breakdown'] ?? {},
+      ),
+    );
+  }
+}
+
+class RiskBreakdown {
+  final double surplusRisk;
+  final double foirRisk;
+  final double expenseRisk;
+  final double salaryRisk;
+  final double disciplineRisk;
+  // Calculation values
+  final double surplusRatio;
+  final double foir;
+  final double expenseRatio;
+  final double salaryConsistency;
+  final int negativeBalanceDays;
+  final int emiBounceCount;
+
+  RiskBreakdown({
+    required this.surplusRisk,
+    required this.foirRisk,
+    required this.expenseRisk,
+    required this.salaryRisk,
+    required this.disciplineRisk,
+    required this.surplusRatio,
+    required this.foir,
+    required this.expenseRatio,
+    required this.salaryConsistency,
+    required this.negativeBalanceDays,
+    required this.emiBounceCount,
+  });
+
+  factory RiskBreakdown.fromJson(Map<String, dynamic> json) {
+    return RiskBreakdown(
+      surplusRisk: (json['surplus_risk'] ?? 0.0).toDouble(),
+      foirRisk: (json['foir_risk'] ?? 0.0).toDouble(),
+      expenseRisk: (json['expense_risk'] ?? 0.0).toDouble(),
+      salaryRisk: (json['salary_risk'] ?? 0.0).toDouble(),
+      disciplineRisk: (json['discipline_risk'] ?? 0.0).toDouble(),
+      surplusRatio: (json['surplus_ratio'] ?? 0.0).toDouble(),
+      foir: (json['foir'] ?? 0.0).toDouble(),
+      expenseRatio: (json['expense_ratio'] ?? 0.0).toDouble(),
+      salaryConsistency: (json['salary_consistency'] ?? 0.0).toDouble(),
+      negativeBalanceDays: json['negative_balance_days'] ?? 0,
+      emiBounceCount: json['emi_bounce_count'] ?? 0,
     );
   }
 }

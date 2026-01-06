@@ -6,6 +6,10 @@ Rule-based loan eligibility assessment based on salary vs spend logic.
 import pandas as pd
 import numpy as np
 from typing import Dict, Tuple
+try:
+    from .risk_scorer import LoanRiskScorer
+except ImportError:
+    from risk_scorer import LoanRiskScorer
 
 
 class LoanEligibilityLabeler:
@@ -124,6 +128,28 @@ class LoanEligibilityLabeler:
         label = "YES" if score >= self.passing_score else "NO"
         
         return label, score, rule_results
+    
+    def generate_label_with_risk(self, customer_features: Dict) -> Tuple[str, int, Dict, Dict]:
+        """
+        Generate loan eligibility label with risk scoring.
+        
+        Args:
+            customer_features: Dictionary with customer financial features
+            
+        Returns:
+            Tuple of (label, score, rule_results, risk_assessment)
+        """
+        # Get basic eligibility
+        label, score, rule_results = self.generate_label(customer_features)
+        
+        # Calculate risk score
+        risk_scorer = LoanRiskScorer(
+            min_salary=self.min_salary,
+            expense_ratio_threshold=self.expense_ratio_threshold
+        )
+        risk_assessment = risk_scorer.assess_customer(customer_features)
+        
+        return label, score, rule_results, risk_assessment
     
     def label_customers(self, customer_features_df: pd.DataFrame) -> pd.DataFrame:
         """
