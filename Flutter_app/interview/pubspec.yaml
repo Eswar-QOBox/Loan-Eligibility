@@ -39,7 +39,7 @@ dependencies:
   http: ^1.1.0
   
   # File picker for CSV upload
-  file_picker: ^6.1.1
+  file_picker: ^8.1.4
   
   # Path provider for file paths
   path_provider: ^2.1.1
