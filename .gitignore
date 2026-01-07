@@ -1,0 +1,48 @@
+# Large data files (too big for GitHub)
+**/bank_transactions.csv
+**/labeled_customers.csv
+**/labeled_bank_transactions.csv
+**/results/*.csv
+**/data/*.csv
+!**/data/ICICI_*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment
+.env
+.venv
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models (can be regenerated)
+models/*.pkl
+models/*.txt
+!models/.gitkeep
+
+# Uploads
+uploads/
+*.pdf
+!**/data/*.pdf
+
